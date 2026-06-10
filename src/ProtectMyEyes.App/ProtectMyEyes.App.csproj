@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets\ProtectMyEyes.ico</ApplicationIcon>
+    <AssemblyName>ProtectMyEyes</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProtectMyEyes.Core\ProtectMyEyes.Core.csproj" />
+  </ItemGroup>
+
+  <Target Name="RemovePublishedXmlDocs" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishedXmlDocs Include="$(PublishDir)*.xml" />
+    </ItemGroup>
+    <Delete Files="@(PublishedXmlDocs)" />
+  </Target>
+</Project>

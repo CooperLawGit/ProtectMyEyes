@@ -8,6 +8,7 @@ var tests = new (string Name, Action Run)[]
     ("media kind resolves only images and gifs", MediaKindResolvesSupportedFiles),
     ("early close reminder counts skipped breaks", EarlyCloseReminderCountsSkippedBreaks),
     ("manual break does not change skipped break count", ManualBreakDoesNotChangeSkippedBreakCount),
+    ("lock pauses and unlock resets work timer", LockPausesAndUnlockResetsWorkTimer),
     ("work remaining reaches zero at 20 minutes", WorkRemainingReachesZeroAtTwentyMinutes),
     ("break due only after work duration", BreakDueOnlyAfterWorkDuration),
     ("break remaining counts down then clamps to zero", BreakRemainingCountsDownThenClampsToZero)
@@ -88,6 +89,18 @@ static void ManualBreakDoesNotChangeSkippedBreakCount()
     AssertEqual(1, history.EarlyCloseCount);
     history.RecordBreakCompleted(completedNaturally: false, countSkippedBreak: false);
     AssertEqual(1, history.EarlyCloseCount);
+}
+
+static void LockPausesAndUnlockResetsWorkTimer()
+{
+    var startedAt = DateTimeOffset.UnixEpoch;
+    var clock = new WorkSessionClock(startedAt);
+
+    clock.Lock(startedAt.AddMinutes(19));
+    AssertFalse(clock.IsBreakDue(startedAt.AddHours(2), EyeCareSettings.Default));
+    clock.Unlock(startedAt.AddHours(2));
+    AssertFalse(clock.IsBreakDue(startedAt.AddHours(2).AddMinutes(19), EyeCareSettings.Default));
+    AssertTrue(clock.IsBreakDue(startedAt.AddHours(2).AddMinutes(20), EyeCareSettings.Default));
 }
 
 static void WorkRemainingReachesZeroAtTwentyMinutes()

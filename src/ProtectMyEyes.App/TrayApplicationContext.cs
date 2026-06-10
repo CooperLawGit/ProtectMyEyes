@@ -1,4 +1,5 @@
 using ProtectMyEyes.Core;
+using Microsoft.Win32;
 
 namespace ProtectMyEyes.App;
 
@@ -7,15 +8,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly NotifyIcon notifyIcon;
     private readonly System.Windows.Forms.Timer timer;
     private readonly BreakReminderHistory breakReminderHistory = new();
+    private readonly WorkSessionClock workSessionClock;
     private EyeCareSettings settings;
-    private DateTimeOffset workStartedAt;
     private bool breakActive;
 
     public TrayApplicationContext(EyeCareSettings settings)
     {
         settings.Validate();
         this.settings = settings;
-        workStartedAt = DateTimeOffset.Now;
+        workSessionClock = new WorkSessionClock(DateTimeOffset.Now);
 
         notifyIcon = new NotifyIcon
         {
@@ -31,6 +32,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         };
         timer.Tick += OnTick;
         timer.Start();
+        SystemEvents.SessionSwitch += OnSessionSwitch;
     }
 
     private ContextMenuStrip BuildMenu()
@@ -50,7 +52,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             return;
         }
 
-        if (!EyeCareSchedule.IsBreakDue(workStartedAt, DateTimeOffset.Now, settings))
+        if (!workSessionClock.IsBreakDue(DateTimeOffset.Now, settings))
         {
             return;
         }
@@ -69,7 +71,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         using var screen = new ProtectionScreenForm(settings, breakReminderHistory.EarlyCloseCount);
         screen.ShowDialog();
         breakReminderHistory.RecordBreakCompleted(screen.CompletedNaturally, countSkippedBreak);
-        workStartedAt = DateTimeOffset.Now;
+        workSessionClock.Reset(DateTimeOffset.Now);
         breakActive = false;
     }
 
@@ -83,13 +85,28 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         settings = form.SavedSettings;
         AppSettingsStore.Save(settings);
-        workStartedAt = DateTimeOffset.Now;
+        workSessionClock.Reset(DateTimeOffset.Now);
+    }
+
+    private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
+    {
+        if (e.Reason == SessionSwitchReason.SessionLock)
+        {
+            workSessionClock.Lock(DateTimeOffset.Now);
+            return;
+        }
+
+        if (e.Reason is SessionSwitchReason.SessionUnlock or SessionSwitchReason.SessionLogon)
+        {
+            workSessionClock.Unlock(DateTimeOffset.Now);
+        }
     }
 
     protected override void ExitThreadCore()
     {
         timer.Stop();
         timer.Dispose();
+        SystemEvents.SessionSwitch -= OnSessionSwitch;
         notifyIcon.Visible = false;
         notifyIcon.Dispose();
         base.ExitThreadCore();

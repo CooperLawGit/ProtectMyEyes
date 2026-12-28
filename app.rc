@@ -1,0 +1,59 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+
+1 RT_MANIFEST "app.manifest"
+1 ICON "assets/ProtectMyEyes.ico"
+1 RCDATA "THIRD-PARTY-NOTICES.txt"
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "ProductName", "ProtectMyEyes"
+      VALUE "FileDescription", "ProtectMyEyes · 护眼提醒"
+      VALUE "ProductVersion", "1.1.0"
+      VALUE "FileVersion", "1.1.0"
+      VALUE "OriginalFilename", "ProtectMyEyes.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+
+2 DIALOGEX 0, 0, 342, 236
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "ProtectMyEyes 设置"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    ICON 1, -1, 14, 12, 20, 20
+    LTEXT "护眼提醒", -1, 42, 10, 270, 12
+    LTEXT "保存后重新计时。休息时可双击或按 Esc 结束。", -1, 42, 24, 270, 12
+    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 14, 43, 314, 1
+    LTEXT "工作间隔", -1, 14, 58, 50, 12
+    EDITTEXT 10, 70, 54, 60, 18, ES_AUTOHSCROLL
+    LTEXT "分钟", -1, 137, 58, 30, 12
+    LTEXT "休息时长", -1, 186, 58, 50, 12
+    EDITTEXT 11, 241, 54, 60, 18, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL "", 12, "msctls_updown32", UDS_AUTOBUDDY | UDS_ALIGNRIGHT | UDS_ARROWKEYS | UDS_SETBUDDYINT | UDS_NOTHOUSANDS, 290, 54, 11, 18
+    LTEXT "秒", -1, 308, 58, 20, 12
+    LTEXT "提示语", -1, 14, 87, 50, 12
+    EDITTEXT 13, 70, 83, 258, 43, ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    LTEXT "背景图片", -1, 14, 142, 50, 12
+    EDITTEXT 14, 70, 138, 165, 18, ES_AUTOHSCROLL
+    PUSHBUTTON "浏览…", 15, 240, 137, 43, 20
+    PUSHBUTTON "清空", 16, 287, 137, 41, 20
+    LTEXT "显示范围", -1, 14, 172, 50, 12
+    AUTORADIOBUTTON "仅主屏幕", 17, 70, 170, 80, 16, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "所有屏幕", 18, 157, 170, 80, 16
+    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 14, 197, 314, 1
+    PUSHBUTTON "取消", IDCANCEL, 211, 206, 55, 20, WS_GROUP
+    DEFPUSHBUTTON "保存", IDOK, 273, 206, 55, 20
+END

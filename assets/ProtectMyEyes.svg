@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>ProtectMyEyes</title>
+  <rect x="12" y="12" width="488" height="488" rx="130" fill="#6BC0FF"/>
+  <g transform="translate(8 -3)">
+    <path fill="#154977" d="M161 334C96 306 70 248 82 150Q83 139 94 141C163 156 206 188 223 233C193 259 172 294 161 334Z"/>
+    <path fill="#fff" d="M181 382C197 263 277 239 387 124Q400 110 404 128C438 298 335 410 204 394C276 345 319 287 344 230C300 293 243 327 181 382Z"/>
+  </g>
+</svg>

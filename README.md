@@ -1,33 +1,39 @@
-# ProtectMyEyes
+<p align="center"><img src="assets/ProtectMyEyes.png" width="88" alt="浅蓝双叶图标"></p>
 
-C# WinForms 20-20-20 eye protection app for Visual Studio 2022.
+# ProtectMyEyes · 护眼提醒
 
-## 功能
+每工作 **20 分钟**，看向 **6 米外**，休息 **20 秒**。Windows 托盘工具，下载后双击运行。
 
-- 托盘常驻，每 20 分钟显示护眼屏。
-- 锁屏时暂停护眼计时，解锁后重新计 20 分钟。
-- 护眼屏显示倒计时和居中 Tips：`看看 20 英尺（约 6 米）外，放松眼睛。`
-- 双击或 `Esc` 可关闭当前护眼屏。
-- 定时护眼提前关闭会累计次数，并显示在右下角。
-- `设置` 可修改背景图片/GIF、Tips、倒计时秒数、显示屏幕范围。
-- 配置保存到 `%LOCALAPPDATA%\ProtectMyEyes\settings.json`。
+**[下载 64 位](https://github.com/CooperLawGit/ProtectMyEyes/releases/latest/download/ProtectMyEyes-win64.exe)**　·　[下载 32 位](https://github.com/CooperLawGit/ProtectMyEyes/releases/latest/download/ProtectMyEyes-win32.exe)
 
-## Build
+## 使用
 
-Open `ProtectMyEyes.sln` in Visual Studio 2022 and build `ProtectMyEyes.App`.
+1. 大多数电脑选 64 位。启动后，在任务栏通知区域找到浅蓝色双叶图标。看不到时，展开隐藏图标。
+2. **单击图标**打开设置，调整工作间隔、休息时长（5–3600 秒）、提示语和背景。保存后重新计时。
+3. **右键 → 立即护眼**，随时休息一次。倒计时结束后自动关闭，也可双击护眼屏或按 `Esc` 提前结束。右键选择「退出」可停止提醒。
 
-Command line, on Windows with .NET 8 SDK:
+- **屏幕**　默认只显示在主屏。选择「所有屏幕」后，每块屏幕都显示倒计时，在任一屏幕双击即可全部关闭。
+- **背景**　支持 JPG、PNG、BMP 和动态 GIF。清空图片后使用深蓝背景。
+- **计时**　锁屏暂停，解锁后重新计时。提前结束定时休息会累计次数，完成一次定时休息后清零。手动休息不影响计数。
 
-```powershell
-dotnet build .\ProtectMyEyes.sln
-dotnet run --project .\tests\ProtectMyEyes.Tests\ProtectMyEyes.Tests.csproj
-```
+设置保存在 `%LOCALAPPDATA%\ProtectMyEyes\settings.json`。
 
-## Release
+<details>
+<summary>从源码构建</summary>
 
-Small single-file builds. Requires .NET 8 Windows Desktop Runtime on the target machine.
+安装 Rust stable（MSVC）、Visual Studio C++ 生成工具和 Windows SDK，在仓库根目录运行以下命令。
 
 ```powershell
-dotnet publish .\src\ProtectMyEyes.App\ProtectMyEyes.App.csproj -c Release -r win-x86 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o .\Release\win32
-dotnet publish .\src\ProtectMyEyes.App\ProtectMyEyes.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o .\Release\win64
+cargo test --locked
+cargo build --release --locked
+
+rustup target add i686-pc-windows-msvc
+cargo test --locked --target i686-pc-windows-msvc
+cargo build --release --locked --target i686-pc-windows-msvc
 ```
+
+64 位输出为 `target\release\ProtectMyEyes.exe`，32 位输出为 `target\i686-pc-windows-msvc\release\ProtectMyEyes.exe`。
+
+[图标源文件](assets/ProtectMyEyes.svg) · [第三方许可](THIRD-PARTY-NOTICES.txt)
+
+</details>
